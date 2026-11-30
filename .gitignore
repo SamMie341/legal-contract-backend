@@ -57,3 +57,13 @@ pids
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 /src/generated/prisma
+
+# Docs & Postman files (ignored locally)
+FRONTEND_API_SUMMARY.md
+FRONTEND_RBAC_INTEGRATION_GUIDE.md
+SYSTEM_FLOW_AND_MODULES.md
+SYSTEM_MODULES_TIMELINE_REPORT.md
+legal-contract-management.postman_collection.json
+legal-contract-management.postman_environment.json
+ລະບົບຈັດເກັບຂໍ້ມູນ ພະແນກສັນຍາທົ່ວໄປ.xlsx.md
+ລະບົບຈັດເກັບຂໍ້ມູນ ພະແນກສັນຍາຊື້-ຂາຍໄຟຟ້າ.md
