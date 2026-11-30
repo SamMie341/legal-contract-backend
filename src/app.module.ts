@@ -14,9 +14,18 @@ import { RolesModule } from './modules/roles/roles.module.js';
 import { SupportModule } from './modules/support/support.module.js';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
+    ThrottlerModule.forRoot([
+      {
+        name: 'default',
+        ttl: 60_000,
+        limit: 120,
+      }
+    ]),
     ConfigModule.forRoot({
       isGlobal: true,
     }),
@@ -35,5 +44,11 @@ import { ScheduleModule } from '@nestjs/schedule';
     SupportModule,
     AuditLogsModule,
   ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    }
+  ]
 })
 export class AppModule { }

@@ -8,6 +8,7 @@ import { JwtAuthGuard } from '../../../core/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator.js';
 import { getAccessibleModules, getPermissionsByModule } from '../../../core/utils/division-helper.util.js';
 import * as authUserRepositoryInterface from '../domain/repositories/auth-user.repository.interface.js';
+import { Throttle } from '@nestjs/throttler';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -19,6 +20,7 @@ export class AuthController {
         private readonly authUserRepository: authUserRepositoryInterface.IAuthUserRepository,
     ) { }
 
+    @Throttle({ default: { limit: 5, ttl: 60_000 } })
     @ApiOperation({ summary: 'ເຂົ້າສູ່ລະບົບ (Login ຜ່ານບັນຊີຜູ້ໃຊ້ໃນລະບົບ)' })
     @Post('login')
     @HttpCode(HttpStatus.OK)
