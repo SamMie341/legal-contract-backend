@@ -8,13 +8,15 @@ import { v4 as uuidv4 } from 'uuid';
 import { SystemModule } from '../constants/division.constant.js';
 import { canAccessModule } from './division-helper.util.js';
 
-export const DEFAULT_MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
-export const DEFAULT_ALLOWED_FILE_EXTENSIONS = /\.pdf$/i;
-export const DEFAULT_ALLOWED_MIME_TYPES = /^application\/pdf$/i;
-export const DEFAULT_INVALID_FILE_TYPE_MESSAGE = 'ອະນຸຍາດສະເພາະໄຟລ໌ PDF ເທົ່ານັ້ນ';
+export const DEFAULT_MAX_FILE_SIZE_BYTES = 200 * 1024 * 1024; // 200 MB
+export const DEFAULT_ALLOWED_FILE_EXTENSIONS = /\.(pdf|zip)$/i;
+export const DEFAULT_ALLOWED_MIME_TYPES =
+    /^(application\/pdf|application\/zip|application\/x-zip-compressed|application\/x-zip|multipart\/x-zip)$/i;
+export const DEFAULT_INVALID_FILE_TYPE_MESSAGE = 'ອະນຸຍາດສະເພາະໄຟລ໌ PDF ຫຼື ZIP ເທົ່ານັ້ນ';
 
 const MIME_BY_EXT: Record<string, string> = {
     '.pdf': 'application/pdf',
+    '.zip': 'application/zip',
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
     '.jpeg': 'image/jpeg',
@@ -31,11 +33,11 @@ export interface UploadMulterConfig {
     module?: SystemModule;
     /** Optional prefix prepended to the generated UUID filename on disk, e.g. 'ticket-'. */
     filenamePrefix?: string;
-    /** Maximum allowed file size in bytes (default: 25 MB). */
+    /** Maximum allowed file size in bytes (default: 200 MB or MAX_UPLOAD_FILE_SIZE_MB). */
     maxFileSize?: number;
-    /** Allowed file extensions regex (default: PDF and images). */
+    /** Allowed file extensions regex (default: PDF and ZIP). */
     allowedExtensions?: RegExp;
-    /** Allowed MIME types regex (default: PDF and images). */
+    /** Allowed MIME types regex (default: PDF and ZIP). */
     allowedMimeTypes?: RegExp;
     /** Error message returned when extension or MIME type is rejected. */
     invalidFileTypeMessage?: string;
@@ -142,12 +144,23 @@ export function resolveUploadDir(envKey: string | undefined, defaultDir: string)
     return uploadDir;
 }
 
+export function resolveDefaultMaxFileSizeBytes(): number {
+    const rawMb = process.env.MAX_UPLOAD_FILE_SIZE_MB;
+    if (rawMb !== undefined && rawMb !== '') {
+        const parsedMb = Number(rawMb);
+        if (Number.isFinite(parsedMb) && parsedMb > 0) {
+            return Math.round(parsedMb * 1024 * 1024);
+        }
+    }
+    return DEFAULT_MAX_FILE_SIZE_BYTES;
+}
+
 /**
  * Creates standardized Multer options with UTF-8 header decoding, mojibake recovery,
  * optional module `canUpload` authorization, extension/MIME validation, and UUID disk storage.
  */
 export function createUploadMulterOptions(config: UploadMulterConfig): MulterOptions {
-    const maxFileSize = config.maxFileSize ?? DEFAULT_MAX_FILE_SIZE_BYTES;
+    const maxFileSize = config.maxFileSize ?? resolveDefaultMaxFileSizeBytes();
     const allowedExtensions = config.allowedExtensions ?? DEFAULT_ALLOWED_FILE_EXTENSIONS;
     const allowedMimeTypes = config.allowedMimeTypes ?? DEFAULT_ALLOWED_MIME_TYPES;
     const invalidFileTypeMessage = config.invalidFileTypeMessage ?? DEFAULT_INVALID_FILE_TYPE_MESSAGE;

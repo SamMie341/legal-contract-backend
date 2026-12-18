@@ -59,7 +59,7 @@ export class LegalCaseAttachmentsController {
 
     @ApiOperation({
         summary:
-            'ອັບໂຫຼດໄຟລ໌ແນບໃສ່ສຳນວນຄະດີ (Admin, Main User ຫຼື ຜູ້ມີສິດ canUpload - ສະເພາະ PDF ແລະ ຮູບພາບ)',
+            'ອັບໂຫຼດໄຟລ໌ແນບໃສ່ສຳນວນຄະດີ (Admin, Main User ຫຼື ຜູ້ມີສິດ canUpload - ສະເພາະ PDF ແລະ ZIP)',
     })
     @ApiConsumes('multipart/form-data')
     @ApiBody({

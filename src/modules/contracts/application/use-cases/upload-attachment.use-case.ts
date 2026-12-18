@@ -3,6 +3,7 @@ import * as contractAttachmentRepositoryInterface from '../../domain/repositorie
 import { CONTRACT_REPOSITORY, type IContractRepository } from '../../domain/repositories/contract.repository.interface.js';
 import { canAccessModule } from '../../../../core/utils/division-helper.util.js';
 import { decodeOriginalFilename } from '../../../../core/utils/file-upload.util.js';
+import { compressUploadedPdfIfNeeded } from '../../../../core/utils/pdf-compression.util.js';
 import { SystemModule } from '../../../../core/constants/division.constant.js';
 
 @Injectable()
@@ -28,6 +29,8 @@ export class UploadAttachmentUseCase {
         // 1. เช็คว่าสัญญาที่ระบุมีอยู่จริงไหม
         const contract = await this.contractRepo.findById(contractId);
         if (!contract) throw new NotFoundException('ບໍ່ພົບສັນຍາ');
+
+        await compressUploadedPdfIfNeeded(file);
 
         // 2. บันทึกข้อมูลไฟล์ลง DB
         const attachment = await this.attachmentRepo.createAttachment({

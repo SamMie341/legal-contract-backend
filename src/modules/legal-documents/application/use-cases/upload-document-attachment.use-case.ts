@@ -3,6 +3,7 @@ import * as attachmentRepoInterface from '../../domain/repositories/document-att
 import * as docRepoInterface from '../../domain/repositories/legal-document.repository.interface.js';
 import { canAccessModule } from '../../../../core/utils/division-helper.util.js';
 import { decodeOriginalFilename } from '../../../../core/utils/file-upload.util.js';
+import { compressUploadedPdfIfNeeded } from '../../../../core/utils/pdf-compression.util.js';
 import { SystemModule } from '../../../../core/constants/division.constant.js';
 
 @Injectable()
@@ -31,6 +32,8 @@ export class UploadDocumentAttachmentUseCase {
         if (!document) {
             throw new NotFoundException('ບໍ່ພົບຂໍ້ມູນນິຕິກຳ');
         }
+
+        await compressUploadedPdfIfNeeded(file);
 
         const attachment = await this.attachmentRepo.createAttachment({
             legalDocumentId,

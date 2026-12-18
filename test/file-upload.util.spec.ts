@@ -176,12 +176,36 @@ describe('file-upload.util', () => {
                 });
             });
 
-        it('sets defParamCharset to utf8 and defaults maxFileSize to 25 MB', () => {
+        it('sets defParamCharset to utf8 and defaults maxFileSize to 200 MB (with env override)', () => {
             const base = createTempDir();
+            setEnv('MAX_UPLOAD_FILE_SIZE_MB', undefined);
             const options = createUploadMulterOptions({ defaultDir: base });
 
             expect(options.defParamCharset).toBe('utf8');
             expect(options.limits?.fileSize).toBe(DEFAULT_MAX_FILE_SIZE_BYTES);
+
+            setEnv('MAX_UPLOAD_FILE_SIZE_MB', '120');
+            const overridden = createUploadMulterOptions({ defaultDir: base });
+            expect(overridden.limits?.fileSize).toBe(120 * 1024 * 1024);
+        });
+
+        it('accepts valid ZIP archives with standard and Windows MIME types', async () => {
+            const base = createTempDir();
+            const options = createUploadMulterOptions({ defaultDir: base });
+
+            const stdZip = await invokeFilter(options, {}, {
+                originalname: 'contracts-bundle.zip',
+                mimetype: 'application/zip',
+            });
+            expect(stdZip.err).toBeNull();
+            expect(stdZip.accept).toBe(true);
+
+            const winZip = await invokeFilter(options, {}, {
+                originalname: 'contracts-bundle.ZIP',
+                mimetype: 'application/x-zip-compressed',
+            });
+            expect(winZip.err).toBeNull();
+            expect(winZip.accept).toBe(true);
         });
 
         it('normalizes mojibake originalname in fileFilter and accepts valid PDF/image files', async () => {
@@ -400,6 +424,15 @@ describe('file-upload.util', () => {
                 disposition: 'inline',
             });
             expect(res2.sendFile.mock.calls[0][1].headers['Content-Type']).toBe('application/octet-stream');
+
+            const resZip = createMockRes();
+            sendStoredFile(resZip, {
+                storageKey: storedPath,
+                fileName: 'bundle.zip',
+                mimeType: undefined,
+                disposition: 'attachment',
+            });
+            expect(resZip.sendFile.mock.calls[0][1].headers['Content-Type']).toBe('application/zip');
         });
 
         it('returns 500 JSON with default or custom errorMessage if sendFile callback errors before headersSent', () => {

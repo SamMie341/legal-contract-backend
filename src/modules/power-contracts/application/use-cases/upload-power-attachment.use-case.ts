@@ -3,6 +3,7 @@ import * as powerContractAttachmentRepositoryInterface from '../../domain/reposi
 import * as powerContractRepositoryInterface from '../../domain/repositories/power-contract.repository.interface.js';
 import { canAccessModule } from '../../../../core/utils/division-helper.util.js';
 import { decodeOriginalFilename } from '../../../../core/utils/file-upload.util.js';
+import { compressUploadedPdfIfNeeded } from '../../../../core/utils/pdf-compression.util.js';
 import { SystemModule } from '../../../../core/constants/division.constant.js';
 
 @Injectable()
@@ -30,6 +31,8 @@ export class UploadPowerAttachmentUseCase {
         // 1. ກວດສອບວ່າສັນຍາມີຈິງ ຫຼື ບໍ່
         const contract = await this.powerContractRepo.findById(powerContractId);
         if (!contract) throw new NotFoundException('ບໍ່ພົບສັນຍາຊື້-ຂາຍໄຟຟ້າ');
+
+        await compressUploadedPdfIfNeeded(file);
 
         // 2. ບັນທຶກຂໍ້ມູນໄຟລ໌ລົງຖານຂໍ້ມູນ
         const attachment = await this.attachmentRepo.createAttachment({

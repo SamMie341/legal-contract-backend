@@ -3,6 +3,7 @@ import * as attachmentRepoInterface from '../../domain/repositories/case-attachm
 import * as caseRepoInterface from '../../domain/repositories/legal-case.repository.interface.js';
 import { canAccessModule } from '../../../../core/utils/division-helper.util.js';
 import { decodeOriginalFilename } from '../../../../core/utils/file-upload.util.js';
+import { compressUploadedPdfIfNeeded } from '../../../../core/utils/pdf-compression.util.js';
 import { SystemModule } from '../../../../core/constants/division.constant.js';
 
 @Injectable()
@@ -31,6 +32,8 @@ export class UploadCaseAttachmentUseCase {
         if (!legalCase) {
             throw new NotFoundException('ບໍ່ພົບຂໍ້ມູນຄະດີ');
         }
+
+        await compressUploadedPdfIfNeeded(file);
 
         const attachment = await this.attachmentRepo.createAttachment({
             legalCaseId: legalCase.internalId,

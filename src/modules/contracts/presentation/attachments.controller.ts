@@ -58,7 +58,7 @@ export class AttachmentsController {
     return this.getAttachmentsUseCase.execute(contractId, user);
   }
 
-  @ApiOperation({ summary: 'ອັບໂຫຼດໄຟລ໌ແນບໃສ່ສັນຍາ (Admin, Main User ຫຼື ຜູ້ມີສິດ canUpload - ສະເພາະ PDF ແລະ ຮູບພາບ)' })
+  @ApiOperation({ summary: 'ອັບໂຫຼດໄຟລ໌ແນບໃສ່ສັນຍາ (Admin, Main User ຫຼື ຜູ້ມີສິດ canUpload - ສະເພາະ PDF ແລະ ZIP)' })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {

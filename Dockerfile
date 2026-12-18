@@ -31,6 +31,9 @@ ENV NODE_ENV=production \
     TICKET_UPLOAD_DIR=/app/uploads/tickets
 WORKDIR /app
 
+# ติดตั้ง Ghostscript สำหรับบีบอัดไฟล์ PDF ขนาดใหญ่อัตโนมัติ
+RUN apk add --no-cache ghostscript
+
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 

@@ -59,7 +59,7 @@ export class LegalDocumentAttachmentsController {
 
     @ApiOperation({
         summary:
-            'ອັບໂຫຼດໄຟລ໌ແນບໃສ່ນິຕິກຳ (Admin, Main User ຫຼື ຜູ້ມີສິດ canUpload - ສະເພາະ PDF ແລະ ຮູບພາບ)',
+            'ອັບໂຫຼດໄຟລ໌ແນບໃສ່ນິຕິກຳ (Admin, Main User ຫຼື ຜູ້ມີສິດ canUpload - ສະເພາະ PDF ແລະ ZIP)',
     })
     @ApiConsumes('multipart/form-data')
     @ApiBody({

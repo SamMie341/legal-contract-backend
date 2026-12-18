@@ -27,6 +27,7 @@ import { SystemModule } from '../../../core/constants/division.constant.js';
 import { Roles } from '../../../core/decorators/roles.decorator.js';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator.js';
 import { createUploadMulterOptions, sendStoredFile } from '../../../core/utils/file-upload.util.js';
+import { compressUploadedPdfIfNeeded } from '../../../core/utils/pdf-compression.util.js';
 
 import { CreateContactChannelDto } from '../application/dto/create-contact-channel.dto.js';
 import { CreateSupportTicketDto } from '../application/dto/create-support-ticket.dto.js';
@@ -102,6 +103,7 @@ export class SupportController {
         @CurrentUser() user: any,
     ) {
         if (file) {
+            await compressUploadedPdfIfNeeded(file);
             dto.attachmentUrl = file.path;
         }
         return this.createSupportTicketUseCase.execute(dto, user.userId);

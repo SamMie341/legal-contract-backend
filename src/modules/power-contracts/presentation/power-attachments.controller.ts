@@ -59,7 +59,7 @@ export class PowerAttachmentsController {
     }
 
     @ApiOperation({
-        summary: 'ອັບໂຫຼດໄຟລ໌ແນບໃສ່ສັນຍາຊື້-ຂາຍໄຟຟ້າ (Admin, Main User ຫຼື ຜູ້ມີສິດ canUpload - ສະເພາະ PDF ແລະ ຮູບພາບ)',
+        summary: 'ອັບໂຫຼດໄຟລ໌ແນບໃສ່ສັນຍາຊື້-ຂາຍໄຟຟ້າ (Admin, Main User ຫຼື ຜູ້ມີສິດ canUpload - ສະເພາະ PDF ແລະ ZIP)',
     })
     @ApiConsumes('multipart/form-data')
     @ApiBody({
